@@ -41,7 +41,7 @@ h2{font-size:19px;margin:4px 0 12px}
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo">Olho <span>Aberto</span></div><div class="ver">Versão 1.0</div></header>
+<header><div class="logo">Olho <span>Aberto</span></div><div class="ver">Versão 1.1</div></header>
 <p class="sub">Escreva um tema, nome, empresa, site ou lugar. Escolha a categoria e abra a pesquisa nas fontes públicas certas, sem andar a saltar de site em site.</p>
 
 <section class="card">
@@ -86,6 +86,17 @@ const SOURCES=[
  {c:"Web",n:"Wikipedia",d:"Contexto e definições",u:q=>`https://pt.wikipedia.org/w/index.php?search=${enc(q)}`},
  {c:"Notícias",n:"Google Notícias",d:"Notícias recentes sobre o tema",u:q=>`https://news.google.com/search?q=${enc(q)}&hl=pt-PT&gl=PT`},
  {c:"Notícias",n:"Bing Notícias",d:"Cobertura noticiosa alternativa",u:q=>`https://www.bing.com/news/search?q=${enc(q)}`},
+ {c:"Notícias",n:"RTP Notícias",d:"Portugal — televisão pública",u:q=>`https://www.google.com/search?q=${enc('site:rtp.pt/noticias '+q)}`},
+ {c:"Notícias",n:"Público",d:"Portugal — jornal Público",u:q=>`https://www.google.com/search?q=${enc('site:publico.pt '+q)}`},
+ {c:"Notícias",n:"Observador",d:"Portugal — jornal Observador",u:q=>`https://www.google.com/search?q=${enc('site:observador.pt '+q)}`},
+ {c:"Notícias",n:"Expresso",d:"Portugal — jornal Expresso",u:q=>`https://www.google.com/search?q=${enc('site:expresso.pt '+q)}`},
+ {c:"Notícias",n:"SIC Notícias",d:"Portugal — canal SIC Notícias",u:q=>`https://www.google.com/search?q=${enc('site:sicnoticias.pt '+q)}`},
+ {c:"Notícias",n:"TVI / CNN Portugal",d:"Portugal — TVI e CNN Portugal",u:q=>`https://www.google.com/search?q=${enc('(site:tvi.iol.pt OR site:cnnportugal.iol.pt) '+q)}`},
+ {c:"Notícias",n:"Jornal de Notícias",d:"Portugal — JN",u:q=>`https://www.google.com/search?q=${enc('site:jn.pt '+q)}`},
+ {c:"Notícias",n:"G1",d:"Brasil — portal G1",u:q=>`https://www.google.com/search?q=${enc('site:g1.globo.com '+q)}`},
+ {c:"Notícias",n:"UOL",d:"Brasil — portal UOL",u:q=>`https://www.google.com/search?q=${enc('site:uol.com.br '+q)}`},
+ {c:"Notícias",n:"Folha de S.Paulo",d:"Brasil — jornal Folha",u:q=>`https://www.google.com/search?q=${enc('site:folha.uol.com.br '+q)}`},
+ {c:"Notícias",n:"BBC News Brasil",d:"Brasil — BBC em português",u:q=>`https://www.google.com/search?q=${enc('site:bbc.com/portuguese '+q)}`},
  {c:"Imagens",n:"Google Imagens",d:"Fotografias e gráficos",u:q=>`https://www.google.com/search?tbm=isch&q=${enc(q)}`},
  {c:"Imagens",n:"Bing Imagens",d:"Imagens com filtros por tamanho e cor",u:q=>`https://www.bing.com/images/search?q=${enc(q)}`},
  {c:"Vídeos",n:"YouTube",d:"Vídeos, tutoriais e reportagens",u:q=>`https://www.youtube.com/results?search_query=${enc(q)}`},
