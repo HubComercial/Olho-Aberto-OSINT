@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Olho Aberto — Pesquisa OSINT</title>
+<meta name="description" content="Pesquise um tema em várias fontes públicas, por categoria.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
+.wrap{max-width:860px;margin:auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:28px;font-weight:800;letter-spacing:-.02em}.logo span{color:#f5c542}
+.ver{font-size:12px;color:#9fb0d8;border:1px solid #2a355c;padding:4px 8px;border-radius:999px}
+.sub{color:#b9c4e6;margin:6px 0 18px;line-height:1.45}
+.card{background:#121a33;border:1px solid #26325c;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+label{font-weight:700;display:block;margin-bottom:8px}
+input[type=text]{width:100%;padding:15px;border-radius:14px;border:1px solid #35457c;background:#0d1430;color:#fff;font-size:17px;outline:none}
+input:focus{border-color:#f5c542}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid #35457c;background:#16204a;color:#dbe4ff;padding:9px 13px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip.on{background:#f5c542;color:#171200;border-color:#f5c542;font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button.main{background:#f5c542;color:#171200;border:0;padding:14px 20px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;flex:1;min-width:180px}
+button.ghost{background:transparent;color:#dbe4ff;border:1px solid #35457c;padding:13px 16px;border-radius:14px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.src{display:block;text-decoration:none;color:inherit;background:#0d1430;border:1px solid #26325c;border-radius:16px;padding:14px}
+.src:hover{border-color:#f5c542}
+.src b{display:block;font-size:16px;margin-bottom:4px}.src small{color:#9fb0d8;line-height:1.4;display:block}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#f5c542;font-weight:800}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.op{background:#0d1430;border:1px solid #26325c;border-radius:14px;padding:12px;cursor:pointer;text-align:left;color:#eef2ff}
+.op code{color:#f5c542}.op small{display:block;color:#9fb0d8;margin-top:4px;line-height:1.35}
+.hist{display:flex;flex-wrap:wrap;gap:8px}.hist button{background:#16204a;color:#dbe4ff;border:1px solid #35457c;border-radius:999px;padding:8px 12px;cursor:pointer}
+.note{color:#9fb0d8;font-size:13px;line-height:1.55}
+h2{font-size:19px;margin:4px 0 12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Olho <span>Aberto</span></div><div class="ver">Versão 1.0</div></header>
+<p class="sub">Escreva um tema, nome, empresa, site ou lugar. Escolha a categoria e abra a pesquisa nas fontes públicas certas, sem andar a saltar de site em site.</p>
+
+<section class="card">
+<label for="q">O que quer pesquisar?</label>
+<input id="q" type="text" placeholder="Ex.: nome de uma empresa, tema, site, lugar…" autocomplete="off">
+<div class="chips" id="cats"></div>
+<div class="row">
+<button class="main" id="go">Pesquisar</button>
+<button class="ghost" id="exact">Frase exata</button>
+<button class="ghost" id="clear">Limpar</button>
+</div>
+</section>
+
+<section class="card hidden" id="resultsCard">
+<h2 id="resultsTitle">Fontes</h2>
+<div class="grid" id="results"></div>
+</section>
+
+<section class="card">
+<h2>Atalhos de pesquisa avançada</h2>
+<p class="note">Toque num atalho para o aplicar ao termo. Servem para afinar resultados no Google e no Bing.</p>
+<div class="ops" id="ops"></div>
+</section>
+
+<section class="card hidden" id="histCard">
+<h2>Pesquisas recentes</h2>
+<div class="hist" id="hist"></div>
+</section>
+
+<p class="note">Ferramenta de pesquisa em fontes públicas (OSINT). Use apenas informação pública e respeite a privacidade das pessoas e a lei. Não serve para aceder a contas, palavras-passe ou dados privados.</p>
+</div>
+
+<script>
+const CATS=["Tudo","Web","Notícias","Imagens","Vídeos","Redes sociais","Empresas","Sites e domínios","Mapas e lugares","Documentos","Código"];
+let cat="Tudo";
+const enc=encodeURIComponent;
+const SOURCES=[
+ {c:"Web",n:"Google",d:"Pesquisa geral na web",u:q=>`https://www.google.com/search?q=${enc(q)}`},
+ {c:"Web",n:"Bing",d:"Outra leitura dos mesmos resultados",u:q=>`https://www.bing.com/search?q=${enc(q)}`},
+ {c:"Web",n:"DuckDuckGo",d:"Pesquisa sem perfilamento",u:q=>`https://duckduckgo.com/?q=${enc(q)}`},
+ {c:"Web",n:"Brave Search",d:"Índice independente",u:q=>`https://search.brave.com/search?q=${enc(q)}`},
+ {c:"Web",n:"Wikipedia",d:"Contexto e definições",u:q=>`https://pt.wikipedia.org/w/index.php?search=${enc(q)}`},
+ {c:"Notícias",n:"Google Notícias",d:"Notícias recentes sobre o tema",u:q=>`https://news.google.com/search?q=${enc(q)}&hl=pt-PT&gl=PT`},
+ {c:"Notícias",n:"Bing Notícias",d:"Cobertura noticiosa alternativa",u:q=>`https://www.bing.com/news/search?q=${enc(q)}`},
+ {c:"Imagens",n:"Google Imagens",d:"Fotografias e gráficos",u:q=>`https://www.google.com/search?tbm=isch&q=${enc(q)}`},
+ {c:"Imagens",n:"Bing Imagens",d:"Imagens com filtros por tamanho e cor",u:q=>`https://www.bing.com/images/search?q=${enc(q)}`},
+ {c:"Vídeos",n:"YouTube",d:"Vídeos, tutoriais e reportagens",u:q=>`https://www.youtube.com/results?search_query=${enc(q)}`},
+ {c:"Vídeos",n:"Google Vídeos",d:"Vídeos de várias plataformas",u:q=>`https://www.google.com/search?tbm=vid&q=${enc(q)}`},
+ {c:"Redes sociais",n:"Instagram",d:"Perfis e publicações públicas",u:q=>`https://www.google.com/search?q=${enc('site:instagram.com '+q)}`},
+ {c:"Redes sociais",n:"Facebook",d:"Páginas e publicações públicas",u:q=>`https://www.google.com/search?q=${enc('site:facebook.com '+q)}`},
+ {c:"Redes sociais",n:"TikTok",d:"Vídeos e perfis públicos",u:q=>`https://www.google.com/search?q=${enc('site:tiktok.com '+q)}`},
+ {c:"Redes sociais",n:"LinkedIn",d:"Pessoas e empresas em contexto profissional",u:q=>`https://www.google.com/search?q=${enc('site:linkedin.com '+q)}`},
+ {c:"Redes sociais",n:"X (Twitter)",d:"Publicações públicas",u:q=>`https://www.google.com/search?q=${enc('site:x.com '+q)}`},
+ {c:"Empresas",n:"Empresa na web",d:"Site oficial, contactos públicos e avaliações",u:q=>`https://www.google.com/search?q=${enc(q+' empresa Portugal')}`},
+ {c:"Empresas",n:"LinkedIn Empresas",d:"Página oficial e equipa pública",u:q=>`https://www.google.com/search?q=${enc('site:linkedin.com/company '+q)}`},
+ {c:"Empresas",n:"Google Maps Empresas",d:"Morada, horário e avaliações",u:q=>`https://www.google.com/maps/search/${enc(q)}`},
+ {c:"Sites e domínios",n:"Wayback Machine",d:"Versões antigas de um site",u:q=>`https://web.archive.org/web/*/${enc(q)}`},
+ {c:"Sites e domínios",n:"crt.sh",d:"Certificados públicos de um domínio",u:q=>`https://crt.sh/?q=${enc(q)}`},
+ {c:"Sites e domínios",n:"urlscan.io",d:"Análises públicas de páginas",u:q=>`https://urlscan.io/search/#${enc(q)}`},
+ {c:"Sites e domínios",n:"WHOIS",d:"Registo público de domínio",u:q=>`https://who.is/whois/${enc(q)}`},
+ {c:"Mapas e lugares",n:"Google Maps",d:"Lugar, rotas e avaliações",u:q=>`https://www.google.com/maps/search/${enc(q)}`},
+ {c:"Mapas e lugares",n:"OpenStreetMap",d:"Mapa aberto e dados do lugar",u:q=>`https://www.openstreetmap.org/search?query=${enc(q)}`},
+ {c:"Documentos",n:"PDFs",d:"Documentos PDF públicos",u:q=>`https://www.google.com/search?q=${enc(q+' filetype:pdf')}`},
+ {c:"Documentos",n:"Google Scholar",d:"Artigos e estudos",u:q=>`https://scholar.google.com/scholar?q=${enc(q)}`},
+ {c:"Documentos",n:"Archive.org",d:"Livros, textos e arquivos públicos",u:q=>`https://archive.org/search?query=${enc(q)}`},
+ {c:"Código",n:"GitHub",d:"Projetos e código aberto",u:q=>`https://github.com/search?q=${enc(q)}&type=repositories`},
+ {c:"Código",n:"Stack Overflow",d:"Perguntas e soluções técnicas",u:q=>`https://stackoverflow.com/search?q=${enc(q)}`}
+];
+const OPS=[
+ {t:'"frase exata"',d:"Só resultados com estas palavras juntas",f:q=>`"${q.replaceAll('"','')}"`},
+ {t:"site:exemplo.pt",d:"Pesquisar dentro de um site",f:q=>q+" site:"},
+ {t:"filetype:pdf",d:"Só documentos PDF",f:q=>q+" filetype:pdf"},
+ {t:"intitle:palavra",d:"Palavra no título da página",f:q=>q+" intitle:"},
+ {t:"-palavra",d:"Excluir resultados com esta palavra",f:q=>q+" -"},
+ {t:"2025..2026",d:"Resultados num intervalo de anos",f:q=>q+" 2025..2026"}
+];
+const $=id=>document.getElementById(id);
+function renderCats(){$("cats").innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join("");
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderCats();if($("q").value.trim())search(false)});}
+function renderOps(){$("ops").innerHTML=OPS.map((o,i)=>`<button class="op" data-i="${i}"><code>${o.t}</code><small>${o.d}</small></button>`).join("");
+ document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const q=$("q");q.value=OPS[+b.dataset.i].f(q.value.trim()||"tema");q.focus();});}
+function history(){try{return JSON.parse(localStorage.getItem("olho-hist")||"[]")}catch(e){return[]}}
+function renderHist(){const h=history();$("histCard").classList.toggle("hidden",!h.length);
+ $("hist").innerHTML=h.map(x=>`<button>${x.replace(/</g,"&lt;")}</button>`).join("");
+ document.querySelectorAll("#hist button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent;search(false)});}
+function search(save=true){const q=$("q").value.trim();if(!q){$("q").focus();return}
+ const list=SOURCES.filter(s=>cat==="Tudo"||s.c===cat);
+ $("resultsTitle").textContent=`“${q}” — ${cat}`;
+ $("results").innerHTML=list.map(s=>`<a class="src" target="_blank" rel="noopener" href="${s.u(q)}"><span class="tag">${s.c}</span><b>${s.n}</b><small>${s.d}</small></a>`).join("");
+ $("resultsCard").classList.remove("hidden");
+ if(save){let h=[q,...history().filter(x=>x!==q)].slice(0,10);localStorage.setItem("olho-hist",JSON.stringify(h));renderHist();}
+ $("resultsCard").scrollIntoView({behavior:"smooth",block:"start"});}
+$("go").onclick=()=>search(true);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search(true)});
+$("exact").onclick=()=>{const q=$("q");if(q.value.trim())q.value=`"${q.value.trim().replaceAll('"','')}"`;search(true)};
+$("clear").onclick=()=>{$("q").value="";$("resultsCard").classList.add("hidden");$("q").focus()};
+renderCats();renderOps();renderHist();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
